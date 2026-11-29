@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app";
 import { collection, getDocs, getFirestore, query, Timestamp, where } from "firebase/firestore";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -335,7 +336,8 @@ function findPreviouslyGeneratedArticleIds(blogHtml) {
 export function getObsoleteArticleIds(blogHtml, articles) {
   const currentArticleIds = new Set(articles.map((article) => article.id));
   return [...new Set(findPreviouslyGeneratedArticleIds(blogHtml))]
-    .filter((id) => !currentArticleIds.has(id));
+    .filter((id) => !currentArticleIds.has(id))
+    .filter((id) => !existsSync(path.join(articlesPath, `${id}.html`)));
 }
 
 export function updateSitemap(sitemap, articles) {
