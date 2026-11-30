@@ -287,9 +287,18 @@ export function updateBlog(blogHtml, articles) {
   if (!markerPattern.test(blogHtml)) {
     throw new Error("Firebase article markers are missing from pages/blog.html.");
   }
+  const previouslyGeneratedArticleIds = findPreviouslyGeneratedArticleIds(blogHtml);
+  const staticArticleIds = new Set(getExistingStaticArticleIds(blogHtml, articles));
+  const markerContent = blogHtml.match(markerPattern)[0];
+  const staticCards = [...markerContent.matchAll(/<article\b[\s\S]*?<\/article>/g)]
+    .filter(([card]) => {
+      const slug = card.match(/href="articles\/([a-z0-9]+(?:-[a-z0-9]+)*)\.html"/)?.[1];
+      return slug && staticArticleIds.has(slug);
+    })
+    .map(([card]) => card);
   let updated = blogHtml.replace(
     markerPattern,
-    `<!-- FIREBASE_ARTICLES_START -->\n      <div id="firebaseArticleCards" aria-live="polite">\n${articles.map(renderCard).join("\n")}\n      </div>\n      <!-- FIREBASE_ARTICLES_END -->`
+    `<!-- FIREBASE_ARTICLES_START -->\n      <div id="firebaseArticleCards" aria-live="polite">\n${articles.map(renderCard).join("\n")}\n      </div>\n      <!-- FIREBASE_ARTICLES_END -->${staticCards.length ? `\n      ${staticCards.join("\n      ")}` : ""}`
   );
 
   const scriptPattern = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
@@ -308,7 +317,11 @@ export function updateBlog(blogHtml, articles) {
   const collection = JSON.parse(collectionScript[1]);
   const fixedItems = collection.mainEntity.itemListElement.filter(
     (item) => !item.url.startsWith(`${siteUrl}/pages/article.html?slug=`)
-      && !item.url.startsWith(`${siteUrl}/pages/articles/`)
+      && !(
+        item.url.startsWith(`${siteUrl}/pages/articles/`)
+        && previouslyGeneratedArticleIds.includes(item.url.match(/\/pages\/articles\/([a-z0-9-]+)\.html$/)?.[1])
+        && !staticArticleIds.has(item.url.match(/\/pages\/articles\/([a-z0-9-]+)\.html$/)?.[1])
+      )
   );
   const generatedItems = articles.map((article) => ({
     "@type": "ListItem",
@@ -333,6 +346,13 @@ function findPreviouslyGeneratedArticleIds(blogHtml) {
     .map(([, slug]) => slug);
 }
 
+function getExistingStaticArticleIds(blogHtml, articles) {
+  const publishedIds = new Set(articles.map((article) => article.id));
+  return findPreviouslyGeneratedArticleIds(blogHtml)
+    .filter((id) => !publishedIds.has(id))
+    .filter((id) => existsSync(path.join(articlesPath, `${id}.html`)));
+}
+
 export function getObsoleteArticleIds(blogHtml, articles) {
   const currentArticleIds = new Set(articles.map((article) => article.id));
   return [...new Set(findPreviouslyGeneratedArticleIds(blogHtml))]
@@ -340,23 +360,36 @@ export function getObsoleteArticleIds(blogHtml, articles) {
     .filter((id) => !existsSync(path.join(articlesPath, `${id}.html`)));
 }
 
-export function updateSitemap(sitemap, articles) {
+export function updateSitemap(
+  sitemap,
+  articles,
+  previouslyGeneratedArticleIds = [],
+  staticArticleIds = []
+) {
+  const previousIds = new Set(previouslyGeneratedArticleIds);
+  const staticIds = new Set(staticArticleIds);
   const generatedUrl = new RegExp(
-    `\\s*<url>\\s*<loc>${siteUrl.replaceAll(".", "\\.")}/pages/(?:article\\.html\\?slug=[^<]+|articles/[^<]+\\.html)</loc>[\\s\\S]*?</url>`,
+    `\\s*<url>\\s*<loc>${siteUrl.replaceAll(".", "\\.")}/pages/(?:article\\.html\\?slug=[^<]+|articles/([a-z0-9-]+)\\.html)</loc>[\\s\\S]*?</url>`,
     "g"
   );
-  let updated = sitemap.replace(generatedUrl, "");
+  let updated = sitemap.replace(generatedUrl, (entry, slug) =>
+    !slug || (previousIds.has(slug) && !staticIds.has(slug)) ? "" : entry
+  );
   if (articles.length) {
-    const latestModified = htmlDate(
+    const latestArticleModified = htmlDate(
       articles.reduce(
         (latest, article) => article.modifiedAt > latest ? article.modifiedAt : latest,
         articles[0].modifiedAt
       )
     );
     const blogUrlPattern = new RegExp(
-      `(<url>\\s*<loc>${siteUrl.replaceAll(".", "\\.")}/pages/blog\\.html</loc>\\s*<lastmod>)[^<]+(</lastmod>\\s*</url>)`
+      `(<url>\\s*<loc>${siteUrl.replaceAll(".", "\\.")}/pages/blog\\.html</loc>\\s*<lastmod>)([^<]+)(</lastmod>\\s*</url>)`
     );
-    updated = updated.replace(blogUrlPattern, `$1${latestModified}$2`);
+    const existingBlogModified = sitemap.match(blogUrlPattern)?.[2] || "";
+    const latestModified = existingBlogModified > latestArticleModified
+      ? existingBlogModified
+      : latestArticleModified;
+    updated = updated.replace(blogUrlPattern, `$1${latestModified}$3`);
   }
   const entries = articles.map((article) => `  <url>
     <loc>${articleUrl(article)}</loc>
@@ -387,6 +420,8 @@ async function readPublishedArticles() {
 async function main() {
   const articles = await readPublishedArticles();
   const blogHtml = await readFile(blogPath, "utf8");
+  const previouslyGeneratedArticleIds = findPreviouslyGeneratedArticleIds(blogHtml);
+  const staticArticleIds = getExistingStaticArticleIds(blogHtml, articles);
 
   await mkdir(articlesPath, { recursive: true });
   for (const id of getObsoleteArticleIds(blogHtml, articles)) {
@@ -400,7 +435,11 @@ async function main() {
   await writeFile(blogPath, updateBlog(blogHtml, articles), "utf8");
 
   const sitemap = await readFile(sitemapPath, "utf8");
-  await writeFile(sitemapPath, updateSitemap(sitemap, articles), "utf8");
+  await writeFile(
+    sitemapPath,
+    updateSitemap(sitemap, articles, previouslyGeneratedArticleIds, staticArticleIds),
+    "utf8"
+  );
 
   console.log(`Generated ${articles.length} published Firebase article page(s).`);
 }

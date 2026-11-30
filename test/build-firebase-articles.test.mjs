@@ -92,7 +92,7 @@ test("validates affiliate URLs, button labels, and placements", () => {
   );
 });
 
-test("adds Firestore cards and structured data without removing existing guides", async () => {
+test("adds Firestore cards without removing static articles or existing guides", async () => {
   const blogPath = new URL("../pages/blog.html", import.meta.url);
   const blog = await readFile(blogPath, "utf8");
   const article = validateArticle(validArticle.slug, validArticle);
@@ -100,8 +100,15 @@ test("adds Firestore cards and structured data without removing existing guides"
 
   assert.match(updated, /articles\/family-flight-guide\.html/);
   assert.match(updated, /دليل السفر مع العائلة/);
-  assert.match(updated, /"numberOfItems": 9/);
+  assert.match(updated, /articles\/egypt-iraq-visa-free-travel-2026\.html/);
+  assert.match(updated, /<!-- FIREBASE_ARTICLES_END -->\s*<article class="article-card">[\s\S]*?href="articles\/flight-delay-fog-egypt\.html"/);
   assert.match(updated, /travel-guides\/dubai-from-riyadh\.html/);
+
+  const collection = [...updated.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([, body]) => JSON.parse(body))
+    .find((item) => item["@type"] === "CollectionPage");
+  assert.equal(collection.mainEntity.numberOfItems, collection.mainEntity.itemListElement.length);
+  assert.ok(collection.mainEntity.itemListElement.some((item) => item.url.endsWith("/egypt-iraq-visa-free-travel-2026.html")));
 });
 
 test("only removes obsolete pages represented in the Firebase article section", async () => {
@@ -124,7 +131,7 @@ test("only removes obsolete pages represented in the Firebase article section", 
   ]);
 });
 
-test("updates sitemap entries and removes unpublished generated URLs", async () => {
+test("updates generated sitemap entries without removing static article URLs", async () => {
   const article = validateArticle(validArticle.slug, validArticle);
   const updated = updateSitemap(
     `<?xml version="1.0" encoding="UTF-8"?>
@@ -135,16 +142,36 @@ test("updates sitemap entries and removes unpublished generated URLs", async () 
     <lastmod>2026-01-01</lastmod>
   </url>
   <url><loc>https://avam.nexorastudio-eg.com/pages/articles/old-post.html</loc></url>
+  <url><loc>https://avam.nexorastudio-eg.com/pages/articles/old-static-post.html</loc></url>
+  <url><loc>https://avam.nexorastudio-eg.com/pages/articles/egypt-iraq-visa-free-travel-2026.html</loc></url>
   <url><loc>https://avam.nexorastudio-eg.com/pages/article.html?slug=old-query-post</loc></url>
 </urlset>`,
-    [article]
+    [article],
+    ["old-post", "old-static-post"],
+    ["old-static-post"]
   );
 
   assert.match(updated, /pages\/articles\/family-flight-guide\.html/);
+  assert.match(updated, /pages\/articles\/old-static-post\.html/);
+  assert.match(updated, /pages\/articles\/egypt-iraq-visa-free-travel-2026\.html/);
   assert.match(updated, /<lastmod>2026-10-13<\/lastmod>/);
   assert.match(updated, /<loc>https:\/\/avam\.nexorastudio-eg\.com\/pages\/blog\.html<\/loc>\s*<lastmod>2026-10-13<\/lastmod>/);
   assert.doesNotMatch(updated, /pages\/articles\/old-post\.html/);
   assert.doesNotMatch(updated, /pages\/article\.html\?slug=old-query-post/);
+});
+
+test("keeps a newer static blog update date when Firebase articles rebuild the sitemap", () => {
+  const updated = updateSitemap(
+    `<urlset>
+  <url>
+    <loc>https://avam.nexorastudio-eg.com/pages/blog.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+</urlset>`,
+    [validateArticle(validArticle.slug, validArticle)]
+  );
+
+  assert.match(updated, /pages\/blog\.html<\/loc>\s*<lastmod>2026-11-30<\/lastmod>/);
 });
 
 test("loads the public Firebase configuration without depending on the dashboard repository", () => {
