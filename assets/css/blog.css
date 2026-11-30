@@ -272,6 +272,24 @@ h1 {
   background: var(--ink);
 }
 
+.affiliate-cta .affiliate-banner-link {
+  display: block;
+  padding: 0;
+  background: transparent;
+}
+
+.affiliate-cta .affiliate-banner-link:hover {
+  background: transparent;
+  opacity: 0.92;
+}
+
+.affiliate-cta .affiliate-banner {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  border-radius: 12px;
+}
+
 .article-footer {
   display: flex;
   flex-wrap: wrap;
