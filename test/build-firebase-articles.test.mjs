@@ -96,7 +96,11 @@ test("adds Firestore cards without removing static articles or existing guides",
   const blogPath = new URL("../pages/blog.html", import.meta.url);
   const blog = await readFile(blogPath, "utf8");
   const article = validateArticle(validArticle.slug, validArticle);
-  const updated = updateBlog(blog, [article]);
+  const blogWithStaticArticle = blog.replace(
+    "<!-- FIREBASE_ARTICLES_END -->",
+    `      <article class="article-card"><a href="articles/flight-delay-fog-egypt.html">شبورة</a></article>\n      <!-- FIREBASE_ARTICLES_END -->`
+  );
+  const updated = updateBlog(blogWithStaticArticle, [article]);
 
   assert.match(updated, /articles\/family-flight-guide\.html/);
   assert.match(updated, /دليل السفر مع العائلة/);
