@@ -1,11 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://avam.nexorastudio-eg.com/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://avam.nexorastudio-eg.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/"/>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://avam.nexorastudio-eg.com/pages/blog.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/blog.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/blog.html"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://avam.nexorastudio-eg.com/en/blog.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/blog.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/blog.html"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
@@ -26,7 +42,15 @@
   </url>
   <url>
     <loc>https://avam.nexorastudio-eg.com/pages/travel-guides/compare-flight-prices.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/travel-guides/compare-flight-prices.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/guides/compare-flight-prices.html"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://avam.nexorastudio-eg.com/en/guides/compare-flight-prices.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/travel-guides/compare-flight-prices.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/guides/compare-flight-prices.html"/>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://avam.nexorastudio-eg.com/pages/travel-guides/istanbul-first-visit.html</loc>
@@ -70,6 +94,14 @@
   </url>
   <url>
     <loc>https://avam.nexorastudio-eg.com/pages/articles/prohibited-items-airplane-baggage.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/articles/prohibited-items-airplane-baggage.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/guides/prohibited-items-baggage.html"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://avam.nexorastudio-eg.com/en/guides/prohibited-items-baggage.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/articles/prohibited-items-airplane-baggage.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/guides/prohibited-items-baggage.html"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
@@ -110,7 +142,15 @@
   </url>
   <url>
     <loc>https://avam.nexorastudio-eg.com/pages/articles/airport-travel-preparation-guide.html</loc>
-    <lastmod>2026-10-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/articles/airport-travel-preparation-guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/guides/airport-travel-preparation.html"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://avam.nexorastudio-eg.com/en/guides/airport-travel-preparation.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://avam.nexorastudio-eg.com/pages/articles/airport-travel-preparation-guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avam.nexorastudio-eg.com/en/guides/airport-travel-preparation.html"/>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://avam.nexorastudio-eg.com/pages/articles/localrent-car-rental-guide.html</loc>
